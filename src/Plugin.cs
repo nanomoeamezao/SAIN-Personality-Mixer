@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using SAIN.Models.Preset.Personalities;
 using SAIN.Preset.Shared.Models.Preset.Personalities;
@@ -15,7 +16,7 @@ namespace SAINPersonalityMixer;
 [BepInPlugin(Guid, "SAIN Personality Mixer", Version)]
 [BepInDependency("me.sol.sain", "4.5.1")]
 [BepInProcess("EscapeFromTarkov.exe")]
-public sealed class Plugin : BaseUnityPlugin
+public sealed class Plugin : BasePlugin
 {
     public const string Guid = "com.chazut.sainpersonalitymixer";
     public const string Version = "1.0.0";
@@ -26,7 +27,7 @@ public sealed class Plugin : BaseUnityPlugin
     private ConfigEntry<float>[] _chances = null!;
     private volatile Mix _mix = new(true, Mix.DefaultWeights());
 
-    private void Awake()
+    public override void Load()
     {
         _enabled = Config.Bind("1. General", "Enabled", true, new ConfigDescription(
             "Use this mix for newly spawned PMCs only. Existing bots keep their assigned personality until the raid ends. Scavs, bosses, followers and other bot roles keep SAIN's assignment.",
@@ -57,19 +58,18 @@ public sealed class Plugin : BaseUnityPlugin
             if (target == null || target.ReturnType != typeof(EPersonality))
                 throw new MissingMethodException("Compatible SAIN GetPersonality method was not found.");
             _patch = new PersonalityPatch(() => _mix, () => UnityEngine.Random.value,
-                message => Logger.LogWarning(message), message =>
+                message => Log.LogWarning(message), message =>
                 {
-                    if (_logAssignments.Value) Logger.LogInfo($"PMC personality: {message}");
+                    if (_logAssignments.Value) Log.LogInfo($"PMC personality: {message}");
                 });
             _harmony = new Harmony(Guid);
             _harmony.Patch(target, prefix: new HarmonyMethod(typeof(Plugin), nameof(Prefix)) { priority = Priority.First });
-            Logger.LogInfo($"SAIN Personality Mixer {Version} ready (PMCs only). {_mix.Summary}");
+            Log.LogInfo($"SAIN Personality Mixer {Version} ready (PMCs only). {_mix.Summary}");
         }
         catch (Exception error)
         {
-            _harmony?.UnpatchSelf();
-            _patch = null;
-            Logger.LogError($"Mixer could not start. SAIN assignment remains unchanged. {error}");
+            Unload();
+            Log.LogError($"Mixer could not start. SAIN assignment remains unchanged. {error}");
         }
     }
 
@@ -80,10 +80,11 @@ public sealed class Plugin : BaseUnityPlugin
         ref PersonalitySettingsClass __1, ref EPersonality __result)
         => _patch == null || _patch.Apply(__instance, __0, ref __1, ref __result);
 
-    private void OnDestroy()
+    public override bool Unload()
     {
         _harmony?.UnpatchSelf();
         _patch = null;
+        return true;
     }
 }
 

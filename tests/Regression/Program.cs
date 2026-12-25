@@ -20,11 +20,18 @@ internal static class Program
 
     internal static void Main(string[] args)
     {
+        if (args.Length != 0 && args.Length != 3)
+            throw new ArgumentException("Supply the Mixer DLL, SAIN directory and SPT root together for binary validation.");
+
         Distribution();
         ScopeAndReload();
         Fallbacks();
         Lifetime();
-        if (args.Length >= 3) Metadata.Check(args[0], args[1], args[2], Check);
+        if (args.Length == 3)
+        {
+            Metadata.Check(args[0], args[1], args[2], Check);
+            Groups.Add("SPT 5 IL2CPP binary compatibility");
+        }
         Console.WriteLine(JsonSerializer.Serialize(new { passed = _checks, groups = Groups }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -39,9 +46,9 @@ internal static class Program
         return result;
     }
 
-    private static SAINBotInfoClass Bot(int role = 52, int level = 1, float gear = 0) => new()
+    private static SAINBotInfoClass Bot(WildSpawnType role = WildSpawnType.pmcUSEC, int level = 1, float gear = 0) => new()
     {
-        Profile = new() { WildSpawnType = (WildSpawnType)role, PlayerLevel = level, PowerLevel = gear }
+        Profile = new() { WildSpawnType = role, PlayerLevel = level, PowerLevel = gear }
     };
 
     private static PersonalityPatch Adapter(Func<Mix> mix, Func<double> roll, List<string> warnings, List<string>? logs = null)
@@ -102,8 +109,9 @@ internal static class Program
         var patch = Adapter(() => mix, () => { rolls++; return .35; }, warnings, logs);
         for (int role = -1; role <= 100; role++)
         {
-            var result = Apply(patch, dictionary, Bot(role));
-            bool pmc = role == 51 || role == 52;
+            var spawnType = (WildSpawnType)role;
+            var result = Apply(patch, dictionary, Bot(spawnType));
+            bool pmc = spawnType is WildSpawnType.pmcBEAR or WildSpawnType.pmcUSEC;
             Check(result.Original != pmc, "Incorrect scope for role " + role);
             Check(result.Result == (pmc ? EPersonality.Chad : EPersonality.Normal), "Result mutated outside PMC scope");
             Check(ReferenceEquals(result.Settings, dictionary[pmc ? EPersonality.Chad : EPersonality.Normal]), "Settings mismatch");
@@ -119,7 +127,7 @@ internal static class Program
         dictionary[EPersonality.Chad].Assignment.PowerLevelMin = 999;
         foreach (int level in new[] { 1, 15, 60, 100 })
             foreach (float gear in new[] { 0f, 50f, 300f, 1000f })
-                Check(Apply(patch, dictionary, Bot(52, level, gear)).Result == EPersonality.Chad, "Level/gear/SAIN assignment leaked into mix");
+                Check(Apply(patch, dictionary, Bot(WildSpawnType.pmcUSEC, level, gear)).Result == EPersonality.Chad, "Level/gear/SAIN assignment leaked into mix");
         var bot = Bot();
         Check(Apply(patch, dictionary, bot).Result == EPersonality.Chad, "Initial cached assignment");
         int before = rolls;

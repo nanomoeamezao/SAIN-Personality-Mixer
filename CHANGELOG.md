@@ -1,4 +1,9 @@
-# 1.0.0
+# 1.0.0 for SPT 5
+
+- Ported the standalone plugin to .NET 10 and BepInEx 6 IL2CPP for SPT 5.0.0, EFT 48982 and the SAIN 4.5.1 SPT 5 build.
+- Kept the original configuration, assignment weights and cache behavior. The ZIP name identifies the SPT 5 build.
+
+# 1.0.0 for SPT 4.1
 
 - Choose a percentage for each of SAIN's eight personalities in F12.
 - Apply the mix to PMCs only, independently of level and equipment.

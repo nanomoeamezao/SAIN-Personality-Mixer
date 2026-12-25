@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <SainDirectory Condition="'$(SainDirectory)' == ''">$(SptRoot)\BepInEx\plugins\SAIN</SainDirectory>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+  <Target Name="CheckSptReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(SptRoot)' == ''" Text="Set SptRoot to the path of a prepared SPT 5 installation." />
+    <Error Condition="!Exists('$(SptRoot)\BepInEx\interop\Assembly-CSharp.dll')" Text="Missing generated IL2CPP assemblies under SptRoot. Run the SPT 5 client first." />
+    <Error Condition="!Exists('$(SainDirectory)\SAIN.Preset.Shared.dll')" Text="Set SainDirectory to the folder containing the SAIN 4.5.1 SPT 5 client assemblies." />
+  </Target>
+</Project>

@@ -1,34 +1,26 @@
-# SAIN Personality Mixer
+# SAIN Personality Mixer for SPT 5
 
 ![SAIN Personality Mixer](https://raw.githubusercontent.com/Chazut/SAIN-Personality-Mixer/main/assets/branding/SAIN-Personality-Mixer-logo-preview.png)
 
-Choose the chance of each SAIN personality for PMCs, regardless of their level or equipment. Configure everything in **F12**.
+Choose how often each SAIN personality appears on USEC and BEAR PMCs, regardless of level or equipment. This solo port of [Chazut's Mixer 1.0.0](https://github.com/Chazut/SAIN-Personality-Mixer) uses the SPT 5 IL2CPP client.
 
-## Why I made this
+## Why use a mix?
 
 SAIN uses level and equipment when assigning personalities. At higher levels, this can mean lots of Chads and less variety, depending on your preset.
 
-I wanted to keep a mix of aggressive, cautious and inexperienced PMCs throughout a playthrough. This also brings more variety to ORBIT, which uses SAIN personalities to shape bot behavior. **ORBIT is optional.**
+The Mixer lets you keep a mix of aggressive, cautious and inexperienced PMCs throughout a playthrough.
 
 ## Install
 
-Requires **SPT 4.1.x**, **SAIN 4.5.1** and its dependencies.
+Requires **SPT 5.0.0**, **EFT 48982** and the **SAIN 4.5.1 SPT 5 port** with its dependencies. Install those separately. The Mixer has no server component.
 
-1. Extract the mod ZIP into your SPT folder.
-2. Open **F12 > SAIN Personality Mixer** and adjust the chances.
+1. Close EFT. Remove any older Mixer DLL, then extract the SPT 5 ZIP into your game folder.
+2. Launch SPT and open **Configuration Manager > SAIN Personality Mixer** using your configured shortcut.
 3. Start a new raid to see your mix in action.
 
 The DLL belongs in `BepInEx/plugins/SAINPersonalityMixer/`.
 
-### Fika
-
-- **Without headless:** install and configure the mod on the raid host's game.
-- **With headless:** install it alongside SAIN on the headless client. Its settings control the mix.
-- Joining players don't need it for personality assignment, unless your server requires it.
-
-To configure a headless client, set your mix in F12 on your regular game, close the game and headless, then copy `BepInEx/config/com.chazut.sainpersonalitymixer.cfg` to the same folder in the headless installation. [Headless configuration guide](https://wiki.project-fika.com/faqandguides/headless-client-faq-and-common-issues/configure-mods-for-the-headless-client).
-
-*Fika multiplayer has not been validated in-game yet.*
+Existing settings in `BepInEx/config/com.chazut.sainpersonalitymixer.cfg` still apply. Enable **Log assignments** to see each mixed PMC in `BepInEx/LogOutput.log`. Fika and headless play are unverified.
 
 ## Default mix
 
@@ -43,15 +35,20 @@ To configure a headless client, set your mix in F12 on your regular game, close 
 | Timmy | 5% |
 | GigaChad | 5% |
 
-Keep the total at 100 for percentages, or let the mod balance it automatically. **Effective chances** shows the result. Zero excludes a personality; all zeros restores SAIN's normal assignment for new bots.
+Keep the total at 100 for percentages, or let the mod balance it automatically. **Effective chances** shows the result. Zero excludes a personality. Setting all weights to zero restores SAIN's normal assignment for new bots.
 
 ## Good to know
 
 - **PMCs only.** Scavs, bosses and other bots keep their usual SAIN assignment.
-- Your SAIN preset still controls combat behavior. The mixer only chooses the personality.
+- Your SAIN preset still controls combat behavior. While mixing, the selected weights override SAIN's forced, nickname and level-based assignment rules for PMCs.
+- If a preset lacks a weighted personality, the remaining choices share its weight proportionally. With no available choices, SAIN takes over.
 - Each PMC gets a random roll, so one raid won't necessarily match the percentages.
 - Changes apply to new bots. Existing bots keep their personality.
 
 To uninstall, close the game and remove the `SAINPersonalityMixer` plugin folder.
 
-[Changelog](CHANGELOG.md) · [Build instructions](DEVELOPMENT.md) · [MIT License](LICENSE)
+## Credits and development
+
+Chazut created [SAIN Personality Mixer](https://github.com/Chazut/SAIN-Personality-Mixer). OpenAI Codex ported it to SPT 5 and adapted the [SPT Raid Tools](https://github.com/nanomoeamezao/SPT-Raid-Tools/tree/spt5-personalities) observer for live assignment checks.
+
+[SPT 5 changes and results](SPT5.md) · [Build and test](DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
